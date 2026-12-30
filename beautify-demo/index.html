@@ -1,0 +1,2667 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta property="og:title" content="长乐路 118 号 · 旧表修复室 — AI 伴侣美化编辑器小样" />
+  <meta property="og:description" content="一套原创主题的 AI 伴侣界面小样：可对话、可触发状态变化，右侧支持自然语言局部微调，微调不打断对话。" />
+  <meta property="og:type" content="website" />
+  <title>长乐路 118 号 · 旧表修复室 — 伴侣界面微调工坊</title>
+  <style>
+    :root {
+      /* Studio Shell Tokens — Warm Archival Linen */
+      --desk-bg: #E7E1D5;
+      --desk-grid: rgba(94, 83, 68, 0.055);
+      --panel-bg: #F3EFE6;
+      --panel-surface: #FAF7F1;
+      --panel-border: #D4CBBC;
+      --panel-border-strong: #BFB4A1;
+
+      --ink-primary: #1F1C18;
+      --ink-secondary: #595146;
+      --ink-muted: #847A6C;
+
+      --brass: #9C743C;
+      --brass-soft: rgba(156, 116, 60, 0.12);
+      --brass-border: rgba(156, 116, 60, 0.38);
+      --pine: #22312A;
+      --cinnabar: #A54332;
+      --sage-ok: #3B6E58;
+
+      --font-serif: "Noto Serif CJK SC", "Source Han Serif SC", "Songti SC", "STSong", "FZShuSong-Z01", Georgia, serif;
+      --font-sans: "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: "JetBrains Mono", "SF Mono", Menlo, Consolas, ui-monospace, monospace;
+
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      background: var(--desk-bg);
+      color: var(--ink-primary);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+
+    button, input, textarea {
+      font-family: inherit;
+    }
+
+    button:focus-visible,
+    input:focus-visible,
+    textarea:focus-visible {
+      outline: 2px solid var(--brass);
+      outline-offset: 2px;
+    }
+
+    /* ============================================================
+       Studio Top Bar — Quiet Editorial Chrome
+       ============================================================ */
+    .studio-header {
+      height: 50px;
+      padding: 0 24px;
+      background: var(--panel-bg);
+      border-bottom: 1px solid var(--panel-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .studio-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .brand-mark {
+      width: 24px;
+      height: 24px;
+      border-radius: 4px;
+      background: var(--pine);
+      color: #F4EFE4;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .brand-name {
+      font-family: var(--font-serif);
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      color: var(--ink-primary);
+      white-space: nowrap;
+    }
+
+    .brand-divider {
+      width: 1px;
+      height: 14px;
+      background: var(--panel-border-strong);
+      flex-shrink: 0;
+    }
+
+    .brand-work {
+      font-size: 13px;
+      color: var(--ink-secondary);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .header-meta {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+
+    .header-genre {
+      font-size: 12px;
+      color: var(--ink-muted);
+      letter-spacing: 0.03em;
+    }
+
+    /* ============================================================
+       Main Studio Layout: Breathable Canvas + Focused Inspector
+       ============================================================ */
+    .studio-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 396px;
+      height: calc(100vh - 50px);
+      min-height: 620px;
+    }
+
+    /* Left: Canvas Desk Holding the Companion Stage */
+    .canvas-desk {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 28px 36px;
+      min-height: 0;
+      overflow: hidden;
+      background-color: var(--desk-bg);
+      background-image:
+        linear-gradient(var(--desk-grid) 1px, transparent 1px),
+        linear-gradient(90deg, var(--desk-grid) 1px, transparent 1px);
+      background-size: 32px 32px;
+    }
+
+    /* ============================================================
+       THE COMPANION ARTIFACT — Single Bespoke Theme
+       「长乐路 118 号 · 旧表修复室」
+       All local refinements mutate ONLY scoped variables & data-*
+       ============================================================ */
+    #companion-stage {
+      /* Scoped Controllable Style Tokens */
+      --avatar-size: 68px;
+      --avatar-radius: 5px;
+      --chat-font-size: 15px;
+      --stage-pad-x: 24px;
+      --stage-pad-y: 18px;
+      --msg-gap: 14px;
+      --lamp-opacity: 0.14;
+
+      /* Palette Tokens for the Single Bespoke Theme */
+      --paper-bg: #FAF6EE;
+      --paper-border: #CBC1AF;
+      --paper-ink: #1F1C18;
+      --paper-sub: #5E564B;
+      --paper-muted: #8C8273;
+      --paper-hairline: #E4DCCD;
+
+      /* Top Bench Dossier Defaults (Matte Horological Pine Green) */
+      --dossier-bg: #22312A;
+      --dossier-grid: rgba(244, 239, 228, 0.045);
+      --dossier-ink: #F5EFE4;
+      --dossier-sub: #C8C1B2;
+      --dossier-muted: #ADB8B0;
+      --dossier-accent: #D2AA69;
+      --dossier-hairline: rgba(210, 170, 105, 0.28);
+      --dossier-track: rgba(245, 239, 228, 0.14);
+      --dossier-tick: rgba(245, 239, 228, 0.22);
+      --dossier-tag-bg: rgba(245, 239, 228, 0.06);
+      --dossier-tag-border: rgba(210, 170, 105, 0.26);
+
+      /* Message Surfaces */
+      --npc-card-bg: #FFFDF9;
+      --npc-card-border: #E2D9C9;
+      --user-card-bg: #EDF0EA;
+      --user-card-border: #CFD7CB;
+      --narration-bg: rgba(235, 228, 214, 0.48);
+      --narration-rule: #B38A4F;
+
+      position: relative;
+      width: 100%;
+      max-width: 720px;
+      height: 100%;
+      max-height: 860px;
+      background: var(--paper-bg);
+      border: 1px solid var(--paper-border);
+      border-radius: 6px;
+      box-shadow:
+        0 20px 50px rgba(31, 26, 19, 0.095),
+        0 2px 8px rgba(31, 26, 19, 0.045);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      color: var(--paper-ink);
+      transition: border-color 0.35s var(--ease-out), box-shadow 0.35s var(--ease-out);
+    }
+
+    /* Subtle Tungsten Desk Lamp Ambient Radiance */
+    #companion-stage::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 2;
+      background: radial-gradient(
+        ellipse 68% 48% at 92% 14%,
+        rgba(222, 169, 88, var(--lamp-opacity)) 0%,
+        rgba(222, 169, 88, 0) 72%
+      );
+      transition: opacity 0.4s var(--ease-out);
+    }
+
+    /* Subtle Cotton Paper Grain */
+    #companion-stage::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 2;
+      opacity: 0.028;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+
+    /* Density Modifiers */
+    #companion-stage[data-density="compact"] {
+      --stage-pad-x: 18px;
+      --stage-pad-y: 13px;
+      --msg-gap: 10px;
+    }
+
+    #companion-stage[data-density="airy"] {
+      --stage-pad-x: 30px;
+      --stage-pad-y: 22px;
+      --msg-gap: 19px;
+    }
+
+    /* Lamp Warmth Modifiers */
+    #companion-stage[data-lamp="off"] {
+      --lamp-opacity: 0;
+    }
+
+    #companion-stage[data-lamp="warm"] {
+      --lamp-opacity: 0.28;
+    }
+
+    /* Header Tone Variation (Same Theme Family: Archival Cotton Dossier) */
+    #companion-stage[data-header-tone="cotton-card"] {
+      --dossier-bg: #F2ECE0;
+      --dossier-grid: rgba(94, 83, 68, 0.045);
+      --dossier-ink: #1F1C18;
+      --dossier-sub: #5B5246;
+      --dossier-muted: #84796B;
+      --dossier-accent: #9A723A;
+      --dossier-hairline: #D8CEBD;
+      --dossier-track: rgba(31, 28, 24, 0.11);
+      --dossier-tick: rgba(31, 28, 24, 0.18);
+      --dossier-tag-bg: rgba(255, 253, 248, 0.72);
+      --dossier-tag-border: #D6CBBA;
+    }
+
+    /* Gentle Brass Hairline Breath When Locally Refined */
+    @keyframes subtleRefineGlow {
+      0% { box-shadow: inset 0 0 0 1px rgba(202, 157, 87, 0.72); }
+      100% { box-shadow: inset 0 0 0 1px rgba(202, 157, 87, 0); }
+    }
+
+    .refined-hint {
+      animation: subtleRefineGlow 0.65s var(--ease-out);
+    }
+
+    /* ------------------------------------------------------------
+       Top Bench Dossier (Character + Horological Vernier Stats)
+       ------------------------------------------------------------ */
+    #status-card {
+      position: relative;
+      z-index: 1;
+      background-color: var(--dossier-bg);
+      background-image:
+        linear-gradient(var(--dossier-grid) 1px, transparent 1px),
+        linear-gradient(90deg, var(--dossier-grid) 1px, transparent 1px);
+      background-size: 20px 20px;
+      color: var(--dossier-ink);
+      padding: var(--stage-pad-y) var(--stage-pad-x);
+      border-bottom: 1px solid var(--dossier-hairline);
+      flex-shrink: 0;
+      transition:
+        background-color 0.35s var(--ease-out),
+        color 0.35s var(--ease-out),
+        padding 0.28s var(--ease-out);
+    }
+
+    .dossier-head {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    #char-avatar {
+      width: var(--avatar-size);
+      height: var(--avatar-size);
+      min-width: var(--avatar-size);
+      border-radius: var(--avatar-radius);
+      border: 1px solid var(--dossier-accent);
+      background: #1B2721;
+      overflow: hidden;
+      flex-shrink: 0;
+      box-shadow: 0 4px 14px rgba(15, 19, 16, 0.22);
+      transition:
+        width 0.3s var(--ease-out),
+        height 0.3s var(--ease-out),
+        min-width 0.3s var(--ease-out),
+        border-radius 0.3s var(--ease-out);
+    }
+
+    #char-avatar svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .dossier-identity {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .dossier-name-line {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .dossier-name-group {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .char-name {
+      font-family: var(--font-serif);
+      font-size: 19px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      color: var(--dossier-ink);
+    }
+
+    .char-role {
+      font-size: 12px;
+      color: var(--dossier-accent);
+      letter-spacing: 0.04em;
+    }
+
+    .scene-clock {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-variant-numeric: tabular-nums;
+      color: var(--dossier-muted);
+      letter-spacing: 0.04em;
+    }
+
+    .scene-place {
+      margin-top: 4px;
+      font-size: 12.5px;
+      color: var(--dossier-sub);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .scene-place-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .dossier-rule {
+      height: 1px;
+      background: var(--dossier-hairline);
+      margin: 14px 0 12px;
+    }
+
+    /* Horological Vernier Gauges */
+    .vernier-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px 18px;
+    }
+
+    .vernier-item {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      min-width: 0;
+    }
+
+    .vernier-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .vernier-label {
+      font-size: 12px;
+      color: var(--dossier-sub);
+      letter-spacing: 0.03em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .vernier-val {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-variant-numeric: tabular-nums;
+      color: var(--dossier-ink);
+      white-space: nowrap;
+    }
+
+    .vernier-track {
+      position: relative;
+      height: 4px;
+      border-radius: 1px;
+      background: var(--dossier-track);
+      overflow: visible;
+    }
+
+    .vernier-track::before {
+      content: "";
+      position: absolute;
+      inset: -2px 0;
+      background-image: repeating-linear-gradient(
+        90deg,
+        transparent 0%,
+        transparent calc(25% - 1px),
+        var(--dossier-tick) calc(25% - 1px),
+        var(--dossier-tick) 25%
+      );
+      pointer-events: none;
+    }
+
+    .vernier-fill {
+      position: relative;
+      height: 100%;
+      border-radius: 1px;
+      background: var(--stat-color, var(--dossier-accent));
+      transition: width 0.42s var(--ease-out), background-color 0.3s var(--ease-out);
+    }
+
+    .vernier-fill::after {
+      content: "";
+      position: absolute;
+      right: -1px;
+      top: -2px;
+      width: 2px;
+      height: 8px;
+      background: var(--dossier-ink);
+      opacity: 0.85;
+    }
+
+    .vernier-note {
+      font-size: 11px;
+      color: var(--dossier-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Bench Slip Tags (Order / Tea) */
+    .bench-slips {
+      margin-top: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .bench-slip {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 3px 9px;
+      border-radius: 3px;
+      background: var(--dossier-tag-bg);
+      border: 1px solid var(--dossier-tag-border);
+      font-size: 11.5px;
+      color: var(--dossier-sub);
+    }
+
+    .bench-slip-dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--stat-color, var(--dossier-accent));
+      flex-shrink: 0;
+    }
+
+    .bench-slip strong {
+      color: var(--dossier-ink);
+      font-weight: 500;
+    }
+
+    /* ------------------------------------------------------------
+       Quiet Rules Marginalia Strip
+       ------------------------------------------------------------ */
+    #rules-strip {
+      position: relative;
+      z-index: 1;
+      padding: 8px var(--stage-pad-x);
+      background: rgba(235, 228, 215, 0.52);
+      border-bottom: 1px solid var(--paper-hairline);
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 12px;
+      color: var(--paper-sub);
+      flex-shrink: 0;
+      cursor: pointer;
+      transition: background-color 0.2s ease, padding 0.28s var(--ease-out);
+    }
+
+    #rules-strip:hover {
+      background: rgba(230, 222, 206, 0.72);
+    }
+
+    #rules-strip.is-hidden {
+      display: none;
+    }
+
+    .rules-label {
+      font-family: var(--font-serif);
+      font-size: 11.5px;
+      color: var(--brass);
+      letter-spacing: 0.08em;
+      padding-right: 8px;
+      border-right: 1px solid var(--paper-hairline);
+      white-space: nowrap;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .rules-body {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .rules-summary {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    #rules-strip.is-expanded .rules-summary {
+      white-space: normal;
+      line-height: 1.65;
+    }
+
+    .rules-caret {
+      font-size: 11px;
+      color: var(--paper-muted);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    /* ------------------------------------------------------------
+       Dialogue Stream — Literary Cotton Paper
+       ------------------------------------------------------------ */
+    #chat-area {
+      position: relative;
+      z-index: 1;
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      font-size: var(--chat-font-size);
+      transition: font-size 0.24s var(--ease-out);
+    }
+
+    #chat-messages {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      padding: var(--stage-pad-y) var(--stage-pad-x);
+      display: flex;
+      flex-direction: column;
+      gap: var(--msg-gap);
+      scroll-behavior: smooth;
+      transition: padding 0.28s var(--ease-out), gap 0.28s var(--ease-out);
+    }
+
+    #chat-messages::-webkit-scrollbar,
+    .inspector-scroll::-webkit-scrollbar,
+    #json-editor::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    #chat-messages::-webkit-scrollbar-thumb,
+    .inspector-scroll::-webkit-scrollbar-thumb,
+    #json-editor::-webkit-scrollbar-thumb {
+      background: rgba(132, 122, 108, 0.28);
+      border-radius: 3px;
+    }
+
+    .msg-narration {
+      padding: 12px 16px;
+      background: var(--narration-bg);
+      border-left: 2px solid var(--narration-rule);
+      font-family: var(--font-serif);
+      font-size: 0.96em;
+      line-height: 1.82;
+      color: var(--paper-sub);
+      letter-spacing: 0.015em;
+    }
+
+    .msg-entry {
+      display: flex;
+      flex-direction: column;
+      max-width: 88%;
+      transition:
+        background-color 0.28s var(--ease-out),
+        border-color 0.28s var(--ease-out),
+        padding 0.28s var(--ease-out);
+    }
+
+    .msg-entry.npc {
+      align-self: flex-start;
+    }
+
+    .msg-entry.user {
+      align-self: flex-end;
+    }
+
+    .msg-card {
+      padding: 13px 16px;
+      border-radius: 4px;
+      border: 1px solid var(--npc-card-border);
+      background: var(--npc-card-bg);
+      line-height: 1.78;
+      letter-spacing: 0.01em;
+    }
+
+    .msg-entry.npc .msg-card {
+      font-family: var(--font-serif);
+    }
+
+    .msg-entry.user .msg-card {
+      background: var(--user-card-bg);
+      border-color: var(--user-card-border);
+      font-family: var(--font-sans);
+    }
+
+    .msg-meta {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 5px;
+    }
+
+    .msg-speaker {
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      color: var(--paper-sub);
+    }
+
+    .msg-entry.npc .msg-speaker {
+      color: var(--pine);
+    }
+
+    .msg-time {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-variant-numeric: tabular-nums;
+      color: var(--paper-muted);
+    }
+
+    #companion-stage[data-timestamps="hide"] .msg-time {
+      display: none;
+    }
+
+    .msg-text {
+      color: var(--paper-ink);
+      white-space: pre-wrap;
+    }
+
+    .msg-deltas {
+      margin-top: 8px;
+      padding-top: 7px;
+      border-top: 1px dashed var(--paper-hairline);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-variant-numeric: tabular-nums;
+      color: var(--paper-muted);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .delta-pos {
+      color: var(--sage-ok);
+    }
+
+    .delta-neg {
+      color: var(--cinnabar);
+    }
+
+    /* Curated Editorial / Letterpress Dialogue Mode (Same Theme) */
+    #companion-stage[data-dialogue-style="editorial"] .msg-entry {
+      max-width: 100%;
+      width: 100%;
+      align-self: stretch;
+    }
+
+    #companion-stage[data-dialogue-style="editorial"] .msg-card {
+      background: transparent;
+      border: none;
+      border-radius: 0;
+      padding: 4px 0 12px;
+      border-bottom: 1px solid var(--paper-hairline);
+    }
+
+    #companion-stage[data-dialogue-style="editorial"] .msg-entry.user .msg-card {
+      padding-left: 14px;
+      border-left: 2px solid #BAC7BA;
+    }
+
+    /* ------------------------------------------------------------
+       Quiet Composer & Grounded Reply Slips
+       ------------------------------------------------------------ */
+    .stage-composer {
+      padding: 12px var(--stage-pad-x) 16px;
+      border-top: 1px solid var(--paper-hairline);
+      background: rgba(246, 241, 232, 0.82);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      flex-shrink: 0;
+      transition: padding 0.28s var(--ease-out);
+    }
+
+    .quick-slips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .quick-slip {
+      appearance: none;
+      background: #FFFDF8;
+      border: 1px solid #D8CEBD;
+      border-radius: 3px;
+      padding: 5px 11px;
+      font-size: 12.5px;
+      color: var(--paper-sub);
+      cursor: pointer;
+      transition:
+        border-color 0.18s ease,
+        color 0.18s ease,
+        background-color 0.18s ease,
+        transform 0.18s var(--ease-out);
+    }
+
+    .quick-slip:hover {
+      border-color: var(--brass);
+      color: var(--paper-ink);
+      background: #FFFFFF;
+      transform: translateY(-1px);
+    }
+
+    .composer-form {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    #rp-input {
+      flex: 1;
+      height: 38px;
+      padding: 0 12px;
+      background: #FFFDF9;
+      border: 1px solid #D4CAB9;
+      border-radius: 4px;
+      font-size: 13.5px;
+      color: var(--paper-ink);
+      transition: border-color 0.18s ease;
+    }
+
+    #rp-input::placeholder {
+      color: var(--paper-muted);
+    }
+
+    #rp-input:focus {
+      outline: none;
+      border-color: var(--brass);
+    }
+
+    .btn-send-rp {
+      height: 38px;
+      padding: 0 16px;
+      border-radius: 4px;
+      border: 1px solid var(--pine);
+      background: var(--pine);
+      color: #F5EFE4;
+      font-size: 13px;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      transition: background-color 0.18s ease, opacity 0.18s ease;
+      white-space: nowrap;
+    }
+
+    .btn-send-rp:hover {
+      background: #2C3F36;
+    }
+
+    /* ============================================================
+       Right Studio Inspector — Refinement & Source JSON
+       ============================================================ */
+    .inspector-pane {
+      background: var(--panel-bg);
+      border-left: 1px solid var(--panel-border);
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+
+    .inspector-tabs {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 18px;
+      height: 46px;
+      border-bottom: 1px solid var(--panel-border);
+      flex-shrink: 0;
+    }
+
+    .tab-group {
+      display: flex;
+      gap: 20px;
+      height: 100%;
+    }
+
+    .tab-btn {
+      appearance: none;
+      background: none;
+      border: none;
+      border-bottom: 2px solid transparent;
+      padding: 0 2px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--ink-muted);
+      cursor: pointer;
+      height: 100%;
+      transition: color 0.18s ease, border-color 0.18s ease;
+    }
+
+    .tab-btn:hover {
+      color: var(--ink-primary);
+    }
+
+    .tab-btn.is-active {
+      color: var(--ink-primary);
+      border-bottom-color: var(--pine);
+    }
+
+    .inspector-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .ghost-btn {
+      appearance: none;
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 4px;
+      padding: 4px 8px;
+      font-size: 12px;
+      color: var(--ink-secondary);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .ghost-btn:hover:not(:disabled) {
+      background: rgba(31, 28, 24, 0.05);
+      border-color: var(--panel-border);
+      color: var(--ink-primary);
+    }
+
+    .ghost-btn:disabled {
+      opacity: 0.38;
+      cursor: not-allowed;
+    }
+
+    .tab-panel {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .tab-panel[hidden] {
+      display: none;
+    }
+
+    /* Precision Controls Strip (Controllability synced with NL) */
+    .controls-block {
+      padding: 14px 18px 12px;
+      border-bottom: 1px solid var(--panel-border);
+      background: var(--panel-surface);
+      flex-shrink: 0;
+    }
+
+    .controls-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .section-kicker {
+      font-size: 11.5px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      color: var(--ink-muted);
+    }
+
+    .controls-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .ctrl-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      min-height: 26px;
+    }
+
+    .ctrl-label {
+      font-size: 12.5px;
+      color: var(--ink-secondary);
+      white-space: nowrap;
+    }
+
+    .seg-group {
+      display: inline-flex;
+      background: var(--panel-bg);
+      border: 1px solid var(--panel-border);
+      border-radius: 4px;
+      padding: 2px;
+      gap: 2px;
+    }
+
+    .seg-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--ink-secondary);
+      font-size: 11.5px;
+      padding: 3px 9px;
+      border-radius: 3px;
+      cursor: pointer;
+      transition: background-color 0.16s ease, color 0.16s ease;
+    }
+
+    .seg-btn:hover {
+      color: var(--ink-primary);
+    }
+
+    .seg-btn.is-active {
+      background: var(--pine);
+      color: #F5EFE4;
+    }
+
+    .stepper-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .step-btn {
+      width: 24px;
+      height: 24px;
+      border-radius: 3px;
+      border: 1px solid var(--panel-border);
+      background: var(--panel-surface);
+      color: var(--ink-primary);
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      font-size: 13px;
+      line-height: 1;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .step-btn:hover {
+      border-color: var(--brass);
+      background: #FFFFFF;
+    }
+
+    .step-readout {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink-primary);
+      min-width: 36px;
+      text-align: center;
+    }
+
+    /* Refinement Chat Feed */
+    .inspector-scroll {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      padding: 14px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .refine-msg {
+      padding: 10px 12px;
+      border-radius: 4px;
+      font-size: 12.5px;
+      line-height: 1.62;
+    }
+
+    .refine-msg.assistant {
+      background: var(--panel-surface);
+      border: 1px solid var(--panel-border);
+      color: var(--ink-primary);
+    }
+
+    .refine-msg.user {
+      background: #EAE4D8;
+      border: 1px solid #D5CBB8;
+      color: var(--ink-primary);
+      align-self: flex-end;
+      max-width: 90%;
+    }
+
+    .refine-tokens {
+      margin-top: 6px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--ink-muted);
+      word-break: break-word;
+    }
+
+    /* Subtle Prompt Hints & Input */
+    .refine-footer {
+      padding: 10px 18px 16px;
+      border-top: 1px solid var(--panel-border);
+      background: var(--panel-bg);
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      flex-shrink: 0;
+    }
+
+    .hint-chips {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+
+    .hint-chip {
+      appearance: none;
+      background: var(--panel-surface);
+      border: 1px solid var(--panel-border);
+      border-radius: 3px;
+      padding: 4px 8px;
+      font-size: 11.5px;
+      color: var(--ink-secondary);
+      text-align: left;
+      cursor: pointer;
+      transition: border-color 0.16s ease, color 0.16s ease;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .hint-chip:hover {
+      border-color: var(--brass);
+      color: var(--ink-primary);
+    }
+
+    .refine-form {
+      display: flex;
+      gap: 7px;
+    }
+
+    #refine-input {
+      flex: 1;
+      height: 36px;
+      padding: 0 10px;
+      background: var(--panel-surface);
+      border: 1px solid var(--panel-border);
+      border-radius: 4px;
+      font-size: 12.5px;
+      color: var(--ink-primary);
+    }
+
+    #refine-input::placeholder {
+      color: var(--ink-muted);
+    }
+
+    #refine-input:focus {
+      outline: none;
+      border-color: var(--brass);
+    }
+
+    .btn-apply {
+      height: 36px;
+      padding: 0 13px;
+      border-radius: 4px;
+      border: 1px solid var(--pine);
+      background: var(--pine);
+      color: #F5EFE4;
+      font-size: 12.5px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 0.16s ease;
+    }
+
+    .btn-apply:hover {
+      background: #2C3F36;
+    }
+
+    /* ------------------------------------------------------------
+       Tab 2: Setting JSON Source Editor
+       ------------------------------------------------------------ */
+    .json-overview {
+      padding: 12px 18px;
+      background: var(--panel-surface);
+      border-bottom: 1px solid var(--panel-border);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px 12px;
+      font-size: 12px;
+      flex-shrink: 0;
+    }
+
+    .ov-cell span {
+      display: block;
+      font-size: 11px;
+      color: var(--ink-muted);
+    }
+
+    .ov-cell strong {
+      display: block;
+      font-weight: 500;
+      color: var(--ink-primary);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .json-toolbar {
+      padding: 8px 18px;
+      border-bottom: 1px solid var(--panel-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .json-toolbar-btns {
+      display: flex;
+      gap: 6px;
+    }
+
+    .json-editor-box {
+      flex: 1;
+      min-height: 0;
+      padding: 12px 18px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    #json-editor {
+      flex: 1;
+      width: 100%;
+      resize: none;
+      padding: 12px;
+      background: #FAF8F3;
+      border: 1px solid var(--panel-border);
+      border-radius: 4px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      line-height: 1.58;
+      color: #2A251F;
+    }
+
+    #json-editor:focus {
+      outline: none;
+      border-color: var(--brass);
+    }
+
+    .json-feedback {
+      font-size: 12px;
+      min-height: 18px;
+      color: var(--ink-muted);
+    }
+
+    .json-feedback.ok {
+      color: var(--sage-ok);
+    }
+
+    .json-feedback.err {
+      color: var(--cinnabar);
+    }
+
+    .btn-rebuild {
+      height: 38px;
+      border-radius: 4px;
+      border: 1px solid var(--pine);
+      background: var(--pine);
+      color: #F5EFE4;
+      font-size: 13px;
+      cursor: pointer;
+      transition: background-color 0.16s ease;
+    }
+
+    .btn-rebuild:hover {
+      background: #2C3F36;
+    }
+
+    /* ============================================================
+       Responsive Breakpoints
+       ============================================================ */
+    @media (max-width: 1080px) {
+      .studio-layout {
+        grid-template-columns: 1fr;
+        height: auto;
+      }
+
+      .canvas-desk {
+        padding: 18px 16px;
+      }
+
+      #companion-stage {
+        height: 680px;
+      }
+
+      .inspector-pane {
+        border-left: none;
+        border-top: 1px solid var(--panel-border);
+      }
+
+      .inspector-scroll {
+        max-height: 280px;
+      }
+
+      #json-editor {
+        min-height: 260px;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .studio-header {
+        padding: 0 14px;
+      }
+
+      .header-genre {
+        display: none;
+      }
+
+      .vernier-grid {
+        grid-template-columns: 1fr;
+        gap: 9px;
+      }
+
+      .canvas-desk {
+        padding: 10px;
+      }
+
+      #companion-stage {
+        height: 76vh;
+        min-height: 540px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="studio-header">
+    <div class="studio-brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none">
+          <circle cx="8" cy="8" r="6.2" stroke="currentColor" stroke-width="1.3"/>
+          <path d="M8 4.4V8L10.6 9.6" stroke="#D2AA69" stroke-width="1.3" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <span class="brand-name">伴侣界面工坊</span>
+      <span class="brand-divider" aria-hidden="true"></span>
+      <span class="brand-work" id="header-work-title">长乐路 118 号 · 旧表修复室</span>
+    </div>
+    <div class="header-meta">
+      <span class="header-genre" id="header-work-genre">都市日常 · 手作陪伴</span>
+    </div>
+  </header>
+
+  <main class="studio-layout">
+    <!-- Left Desk: The Companion Artifact -->
+    <section class="canvas-desk" aria-label="作品界面预览">
+      <article
+        id="companion-stage"
+        data-header-tone="bench-green"
+        data-dialogue-style="card"
+        data-density="balanced"
+        data-lamp="soft"
+        data-timestamps="show"
+      >
+        <!-- Top Bench Dossier -->
+        <header id="status-card"></header>
+
+        <!-- Quiet Rules Marginalia -->
+        <div id="rules-strip" role="button" tabindex="0" aria-expanded="false" title="点击展开或收起设定注记">
+          <span class="rules-label">台面注记</span>
+          <div class="rules-body">
+            <div class="rules-summary" id="rules-summary"></div>
+          </div>
+          <span class="rules-caret" id="rules-caret">展开</span>
+        </div>
+
+        <!-- Interactive Conversation -->
+        <div id="chat-area">
+          <div id="chat-messages" aria-live="polite"></div>
+
+          <div class="stage-composer">
+            <div class="quick-slips" id="quick-slips"></div>
+            <form class="composer-form" id="rp-form">
+              <input
+                id="rp-input"
+                type="text"
+                placeholder="说点什么，或直接点上方一句开场回应……"
+                autocomplete="off"
+                aria-label="输入对角色说的话"
+              />
+              <button class="btn-send-rp" type="submit">递话</button>
+            </form>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- Right Inspector: Refinement & JSON Source -->
+    <aside class="inspector-pane" aria-label="界面微调与设定编辑">
+      <div class="inspector-tabs" role="tablist">
+        <div class="tab-group">
+          <button
+            class="tab-btn is-active"
+            id="tab-btn-refine"
+            type="button"
+            role="tab"
+            aria-selected="true"
+            aria-controls="panel-refine"
+          >
+            样式微调
+          </button>
+          <button
+            class="tab-btn"
+            id="tab-btn-json"
+            type="button"
+            role="tab"
+            aria-selected="false"
+            aria-controls="panel-json"
+          >
+            设定 JSON
+          </button>
+        </div>
+
+        <div class="inspector-actions">
+          <button class="ghost-btn" id="btn-undo" type="button" disabled title="撤销上一次样式改动">
+            <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="M4.5 6.5H10C12 6.5 13.5 8 13.5 10C13.5 12 12 13.5 10 13.5H7" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"/>
+              <path d="M6.8 4L4.2 6.5L6.8 9" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            撤销
+          </button>
+          <button class="ghost-btn" id="btn-reset-style" type="button" title="恢复这套主题的默认参数">
+            重置
+          </button>
+        </div>
+      </div>
+
+      <!-- Tab 1: Style Refinement -->
+      <div class="tab-panel" id="panel-refine" role="tabpanel" aria-labelledby="tab-btn-refine">
+        <div class="controls-block">
+          <div class="controls-header">
+            <span class="section-kicker">版面参数</span>
+          </div>
+          <div class="controls-grid">
+            <div class="ctrl-row">
+              <span class="ctrl-label">顶部台垫</span>
+              <div class="seg-group" data-ctrl="headerTone">
+                <button class="seg-btn is-active" type="button" data-val="bench-green">暗绿台垫</button>
+                <button class="seg-btn" type="button" data-val="cotton-card">素纸工单</button>
+              </div>
+            </div>
+
+            <div class="ctrl-row">
+              <span class="ctrl-label">对话排印</span>
+              <div class="seg-group" data-ctrl="dialogueStyle">
+                <button class="seg-btn is-active" type="button" data-val="card">卡片</button>
+                <button class="seg-btn" type="button" data-val="editorial">书信无框</button>
+              </div>
+            </div>
+
+            <div class="ctrl-row">
+              <span class="ctrl-label">角色头像</span>
+              <div class="stepper-wrap">
+                <button class="step-btn" id="ctrl-avatar-dec" type="button" aria-label="缩小头像">−</button>
+                <span class="step-readout" id="readout-avatar">68px</span>
+                <button class="step-btn" id="ctrl-avatar-inc" type="button" aria-label="放大头像">+</button>
+                <div class="seg-group" data-ctrl="avatarShape">
+                  <button class="seg-btn is-active" type="button" data-val="square">方</button>
+                  <button class="seg-btn" type="button" data-val="circle">圆</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="ctrl-row">
+              <span class="ctrl-label">正文字号</span>
+              <div class="stepper-wrap">
+                <button class="step-btn" id="ctrl-font-dec" type="button" aria-label="减小字号">−</button>
+                <span class="step-readout" id="readout-font">15px</span>
+                <button class="step-btn" id="ctrl-font-inc" type="button" aria-label="增大字号">+</button>
+              </div>
+            </div>
+
+            <div class="ctrl-row">
+              <span class="ctrl-label">留白节奏</span>
+              <div class="seg-group" data-ctrl="density">
+                <button class="seg-btn" type="button" data-val="compact">紧凑</button>
+                <button class="seg-btn is-active" type="button" data-val="balanced">适中</button>
+                <button class="seg-btn" type="button" data-val="airy">舒展</button>
+              </div>
+            </div>
+
+            <div class="ctrl-row">
+              <span class="ctrl-label">台灯暖晕</span>
+              <div class="seg-group" data-ctrl="lamp">
+                <button class="seg-btn" type="button" data-val="off">关</button>
+                <button class="seg-btn is-active" type="button" data-val="soft">微暖</button>
+                <button class="seg-btn" type="button" data-val="warm">浓暖</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="inspector-scroll" id="refine-log"></div>
+
+        <div class="refine-footer">
+          <div class="hint-chips" id="hint-chips">
+            <button class="hint-chip" type="button" data-cmd="头像放大到 84px，改成圆形">头像放大改圆框</button>
+            <button class="hint-chip" type="button" data-cmd="对话改成无框书信排版，留白更舒展">书信无框排印</button>
+            <button class="hint-chip" type="button" data-cmd="顶部换成浅色素纸工单，台灯调暖一点">浅色素纸工单</button>
+            <button class="hint-chip" type="button" data-cmd="把信任度刻度改成朱砂红">信任度换朱砂红</button>
+          </div>
+          <form class="refine-form" id="refine-form">
+            <input
+              id="refine-input"
+              type="text"
+              placeholder="例如：字号调到 16px、收起台面注记"
+              autocomplete="off"
+              aria-label="输入自然语言样式微调指令"
+            />
+            <button class="btn-apply" type="submit">微调</button>
+          </form>
+        </div>
+      </div>
+
+      <!-- Tab 2: JSON Setting Source -->
+      <div class="tab-panel" id="panel-json" role="tabpanel" aria-labelledby="tab-btn-json" hidden>
+        <div class="json-overview">
+          <div class="ov-cell">
+            <span>角色</span>
+            <strong id="ov-char">—</strong>
+          </div>
+          <div class="ov-cell">
+            <span>场景</span>
+            <strong id="ov-place">—</strong>
+          </div>
+          <div class="ov-cell">
+            <span>状态项</span>
+            <strong id="ov-stats">—</strong>
+          </div>
+          <div class="ov-cell">
+            <span>规则与开场</span>
+            <strong id="ov-rules">—</strong>
+          </div>
+        </div>
+
+        <div class="json-toolbar">
+          <span class="section-kicker">角色卡 JSON</span>
+          <div class="json-toolbar-btns">
+            <button class="ghost-btn" id="btn-format-json" type="button">格式化</button>
+            <button class="ghost-btn" id="btn-import-json" type="button">导入</button>
+            <button class="ghost-btn" id="btn-reset-json" type="button">还原示例</button>
+            <input type="file" id="file-json-input" accept=".json,application/json" hidden />
+          </div>
+        </div>
+
+        <div class="json-editor-box">
+          <textarea id="json-editor" spellcheck="false" aria-label="角色设定 JSON 代码"></textarea>
+          <div class="json-feedback" id="json-feedback">已载入《长乐路 118 号 · 旧表修复室》设定。</div>
+          <button class="btn-rebuild" id="btn-apply-json" type="button">按此设定更新界面</button>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <script>
+    (() => {
+      "use strict";
+
+      /* ==============================================================
+         1. Original Companion Setting (Synced with v2/setting.json)
+         ============================================================== */
+      const DEFAULT_SETTING = {
+        meta: {
+          title: "长乐路 118 号 · 旧表修复室",
+          subtitle: "老洋房二楼的机械表工作台",
+          genre: "都市日常 · 手作陪伴",
+          version: "2.0",
+          author: "程记工坊"
+        },
+        world: {
+          location: "长乐路 118 号二楼 · 临街修表间",
+          timeOfDay: "周四 21:15 · 细雨",
+          weather: "秋雨敲窗 · 暖灯未熄",
+          summary: "法桐树影后的老式石库门二楼，一间只收机械旧表、不接急单的小修表室。屋里只有台灯、镊子、游丝盒，以及隔着旧木窗传进来的零星车声。",
+          atmosphere: "暖黄钨丝灯、暗绿工作台垫、极轻的摆轮走时声、桌角一壶微烫的凤凰单丛"
+        },
+        character: {
+          name: "程嘉禾",
+          title: "独立机械表修复师",
+          age: 28,
+          identity: "在长乐路老楼租了半间朝南阁楼，自己接机械表翻修与机芯洗油。",
+          personality: "安静、有分寸、手稳心细；对工作台秩序有执念，对熟客嘴硬心软，习惯顺手多泡一杯茶。",
+          appearance: "深橄榄绿棉麻工作围裙，白衬衫袖口卷至小臂，左眉梢架着折叠黄铜目镜，黑发以素木簪松松挽起。",
+          speechStyle: "语速平缓，句式干净，极少用感叹号；偶尔用机芯走时、发条松紧来打比方。"
+        },
+        rules: [
+          "工作台零件盘不可随意触碰，守住桌面分寸会让程嘉禾明显放松。",
+          "每次交流都会微调信任度、当下专注度与屋里的松弛度。",
+          "信任度超过 65 后，她会允许你坐到台侧近看调校，并分享私藏的老机芯。"
+        ],
+        statusVariables: [
+          {
+            id: "trust",
+            label: "信任度",
+            value: 42,
+            max: 100,
+            unit: "",
+            display: "bar",
+            color: "#C89B54",
+            desc: "熟客分寸 · 还没到留吃宵夜的程度"
+          },
+          {
+            id: "focus",
+            label: "当下专注",
+            value: 78,
+            max: 100,
+            unit: "",
+            display: "bar",
+            color: "#5E9A84",
+            desc: "正在校一枚 1972 年手动机芯的游丝"
+          },
+          {
+            id: "ease",
+            label: "室内松弛",
+            value: 56,
+            max: 100,
+            unit: "",
+            display: "bar",
+            color: "#B86B52",
+            desc: "窗外细雨，暖灯低悬，适合慢聊"
+          },
+          {
+            id: "benchOrder",
+            label: "手头工单",
+            value: "1972 ST5 · 游丝校偏",
+            max: null,
+            unit: "",
+            display: "badge",
+            color: "#C89B54",
+            desc: "拆洗已近尾声"
+          },
+          {
+            id: "tea",
+            label: "桌角热茶",
+            value: "凤凰单丛 · 微烫",
+            max: null,
+            unit: "",
+            display: "badge",
+            color: "#6E957F",
+            desc: "壶里还有两杯余量"
+          }
+        ],
+        openingScene: {
+          time: "21:15",
+          narration: "周四晚上九点一刻，秋雨把长乐路的旧柏油浇得发亮。二楼木门虚掩着，门背上的小铜铃刚响过半声。暖白钨丝台灯只照亮暗绿色橡胶工作垫那一小方桌面，程嘉禾正用细尖镊子托起一枚发丝细的游丝，听见脚步声没有立刻抬头，只顺手把灯罩往门口偏了半寸。",
+          greeting: "「门没锁，伞放门廊铜桶里就行——地板刚擦过。要是来拿表，得再等我十分钟；要是单纯不想回出租屋，桌角那壶单丛还烫着，自己倒。」",
+          quickActions: [
+            {
+              label: "放好伞，自己倒半杯茶坐远些",
+              playerText: "我把湿伞轻轻立进铜桶，拿过茶壶只倒了半杯，挑了离工作台两步远的木凳坐下：「不急，你先忙完手里这块，我坐会儿就走。」",
+              reply: "她手里的镊子稳稳落回托盘，这才抬眼扫了你一下，把眉梢上的黄铜目镜推上去半分：「倒挺自觉。今天加班到现在？看你外套肩头都淋湿了，暖气片在右手边，搭上去烤烤。」",
+              deltas: { trust: 7, focus: 4, ease: 8 }
+            },
+            {
+              label: "把顺路买的核桃酥放在茶盘外侧",
+              playerText: "我把油纸袋放在茶盘外侧，尽量离零件托盘远些：「路过老点心铺，正好出最后一炉核桃酥，顺手带了两块。」",
+              reply: "程嘉禾目光从机芯移到油纸袋上，停了两秒，嘴角很轻地压出一点笑意：「还知道放茶盘外面，没白来这么多趟。别急着拆，等我把这块摆轮盖上防尘罩，咱俩分着吃。」",
+              deltas: { trust: 11, focus: -3, ease: 10 }
+            },
+            {
+              label: "凑近些问这块旧表的来历",
+              playerText: "我拎着凳子往前挪了半步，隔着台灯边缘看那枚泛黄的机芯：「这块机芯看着比我年纪都大，是谁送来修的？」",
+              reply: "她手指微微一顿，没急着抬头，只拿小毛刷把桌角虚虚往回拨了一下：「离台边半尺，呼吸吹到游丝又要重校。……是一位退休老船长留给他外孙的，停了二十一年，发条盒里全是干掉的旧油。」",
+              deltas: { trust: 4, focus: -9, ease: 2 }
+            }
+          ]
+        }
+      };
+
+      /* ==============================================================
+         2. Curated Single-Theme Style State & Pigment Map
+         ============================================================== */
+      const DEFAULT_STYLE = () => ({
+        headerTone: "bench-green",   // bench-green | cotton-card
+        dialogueStyle: "card",       // card | editorial
+        avatarSize: 68,              // 48 - 104
+        avatarShape: "square",       // square | circle
+        chatFontSize: 15,            // 13 - 19
+        density: "balanced",         // compact | balanced | airy
+        lamp: "soft",                // off | soft | warm
+        showRules: true,
+        showTimestamps: true,
+        statColors: {}
+      });
+
+      const PIGMENTS = [
+        { keys: ["朱砂", "红", "砖红", "绛红"], hex: "#B64B39", name: "朱砂红" },
+        { keys: ["琥珀", "黄铜", "金", "暖黄"], hex: "#C89B54", name: "黄铜金" },
+        { keys: ["松石", "松绿", "青绿", "绿"], hex: "#5A9680", name: "松石绿" },
+        { keys: ["群青", "靛蓝", "蓝", "灰蓝"], hex: "#4D7396", name: "群青蓝" },
+        { keys: ["烟紫", "黛紫", "紫"], hex: "#85678A", name: "烟霞紫" },
+        { keys: ["赭石", "陶土", "焦糖", "暖棕"], hex: "#B56A4C", name: "赭石褐" }
+      ];
+
+      const state = {
+        setting: null,
+        stats: {},
+        style: DEFAULT_STYLE(),
+        undoStack: [],
+        clockMinutes: 21 * 60 + 15,
+        stageBuildCount: 0,
+        refineCount: 0
+      };
+
+      /* ==============================================================
+         3. DOM References
+         ============================================================== */
+      const el = {
+        headerWorkTitle: document.getElementById("header-work-title"),
+        headerWorkGenre: document.getElementById("header-work-genre"),
+
+        stage: document.getElementById("companion-stage"),
+        statusCard: document.getElementById("status-card"),
+        rulesStrip: document.getElementById("rules-strip"),
+        rulesSummary: document.getElementById("rules-summary"),
+        rulesCaret: document.getElementById("rules-caret"),
+        chatArea: document.getElementById("chat-area"),
+        chatMessages: document.getElementById("chat-messages"),
+        quickSlips: document.getElementById("quick-slips"),
+        rpForm: document.getElementById("rp-form"),
+        rpInput: document.getElementById("rp-input"),
+
+        tabBtnRefine: document.getElementById("tab-btn-refine"),
+        tabBtnJson: document.getElementById("tab-btn-json"),
+        panelRefine: document.getElementById("panel-refine"),
+        panelJson: document.getElementById("panel-json"),
+
+        btnUndo: document.getElementById("btn-undo"),
+        btnResetStyle: document.getElementById("btn-reset-style"),
+        readoutAvatar: document.getElementById("readout-avatar"),
+        readoutFont: document.getElementById("readout-font"),
+        ctrlAvatarDec: document.getElementById("ctrl-avatar-dec"),
+        ctrlAvatarInc: document.getElementById("ctrl-avatar-inc"),
+        ctrlFontDec: document.getElementById("ctrl-font-dec"),
+        ctrlFontInc: document.getElementById("ctrl-font-inc"),
+
+        refineLog: document.getElementById("refine-log"),
+        hintChips: document.getElementById("hint-chips"),
+        refineForm: document.getElementById("refine-form"),
+        refineInput: document.getElementById("refine-input"),
+
+        ovChar: document.getElementById("ov-char"),
+        ovPlace: document.getElementById("ov-place"),
+        ovStats: document.getElementById("ov-stats"),
+        ovRules: document.getElementById("ov-rules"),
+        btnFormatJson: document.getElementById("btn-format-json"),
+        btnImportJson: document.getElementById("btn-import-json"),
+        btnResetJson: document.getElementById("btn-reset-json"),
+        fileJsonInput: document.getElementById("file-json-input"),
+        jsonEditor: document.getElementById("json-editor"),
+        jsonFeedback: document.getElementById("json-feedback"),
+        btnApplyJson: document.getElementById("btn-apply-json")
+      };
+
+      /* ==============================================================
+         4. Utilities & Editorial SVG Portrait
+         ============================================================== */
+      function esc(str) {
+        return String(str ?? "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function clamp(n, min, max) {
+        return Math.max(min, Math.min(max, n));
+      }
+
+      function cloneStyle(s) {
+        return { ...s, statColors: { ...s.statColors } };
+      }
+
+      function formatClock(totalMinutes) {
+        const wrapped = ((totalMinutes % 1440) + 1440) % 1440;
+        const h = String(Math.floor(wrapped / 60)).padStart(2, "0");
+        const m = String(wrapped % 60).padStart(2, "0");
+        return `${h}:${m}`;
+      }
+
+      function parseClockMinutes(timeStr) {
+        const match = String(timeStr || "").match(/(\d{1,2}):(\d{2})/);
+        if (!match) return 21 * 60 + 15;
+        return parseInt(match[1], 10) * 60 + parseInt(match[2], 10);
+      }
+
+      function subtlePulse(node) {
+        if (!node) return;
+        node.classList.remove("refined-hint");
+        void node.offsetWidth;
+        node.classList.add("refined-hint");
+      }
+
+      function buildPortraitSvg(character) {
+        const name = (character?.name || "").trim();
+        if (name === "程嘉禾") {
+          return `
+            <svg viewBox="0 0 140 140" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="程嘉禾肖像插画">
+              <defs>
+                <radialGradient id="lampHalo" cx="82%" cy="18%" r="65%">
+                  <stop offset="0%" stop-color="#E7BA73" stop-opacity="0.34"/>
+                  <stop offset="100%" stop-color="#192520" stop-opacity="0"/>
+                </radialGradient>
+                <linearGradient id="bgTone" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#273830"/>
+                  <stop offset="100%" stop-color="#18221D"/>
+                </linearGradient>
+              </defs>
+              <rect width="140" height="140" fill="url(#bgTone)"/>
+              <rect width="140" height="140" fill="url(#lampHalo)"/>
+              <!-- Subtle watch dial arcs in background -->
+              <circle cx="108" cy="30" r="22" fill="none" stroke="#D2AA69" stroke-width="0.7" opacity="0.28"/>
+              <circle cx="108" cy="30" r="16" fill="none" stroke="#D2AA69" stroke-width="0.5" stroke-dasharray="2 3" opacity="0.26"/>
+              <!-- Wooden hairpin behind bun -->
+              <line x1="40" y1="40" x2="98" y2="27" stroke="#A6784B" stroke-width="2.4" stroke-linecap="round"/>
+              <circle cx="98" cy="27" r="2.2" fill="#D2AA69"/>
+              <!-- Hair back -->
+              <path d="M44 58 C42 30, 96 28, 96 58 C96 76, 91 88, 86 95 L52 95 C47 86, 44 74, 44 58 Z" fill="#1E1C1A"/>
+              <!-- Rolled white shirt & olive apron -->
+              <path d="M22 140 C26 105, 44 96, 70 96 C96 96, 114 105, 118 140 Z" fill="#EFE9DC"/>
+              <path d="M45 99 L49 140 L91 140 L95 99 C87 104, 53 104, 45 99 Z" fill="#3B5145"/>
+              <path d="M51 98 L54 140 M89 98 L86 140" stroke="#28382F" stroke-width="1.2" opacity="0.6"/>
+              <!-- Shirt collar -->
+              <path d="M57 94 L70 107 L83 94" fill="none" stroke="#D6CCB8" stroke-width="2.2" stroke-linejoin="round"/>
+              <!-- Neck & warm face -->
+              <rect x="62" y="79" width="16" height="18" rx="6" fill="#E8C9AE"/>
+              <ellipse cx="70" cy="63" rx="20" ry="23" fill="#F2D7BF"/>
+              <!-- Soft hair framing -->
+              <path d="M48 61 C49 42, 62 38, 74 40 C86 42, 91 50, 91 62 C87 51, 80 47, 70 47 C58 47, 52 52, 48 61 Z" fill="#1E1C1A"/>
+              <!-- Folded brass watchmaker loupe resting at brow -->
+              <circle cx="55" cy="45" r="7.5" fill="#2A3A32" stroke="#D2AA69" stroke-width="2"/>
+              <circle cx="55" cy="45" r="4.2" fill="none" stroke="#F0D8A6" stroke-width="0.9" opacity="0.75"/>
+              <path d="M62 45 L91 48" stroke="#C69D5B" stroke-width="1.4" opacity="0.85"/>
+              <!-- Calm facial features -->
+              <path d="M58 62 Q62 60.2 66 62" stroke="#231E1B" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+              <path d="M75 62 Q79 60.2 83 62" stroke="#231E1B" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+              <path d="M70 63 L69 70" stroke="#C59F82" stroke-width="1.1" stroke-linecap="round"/>
+              <path d="M65.5 75 Q70 77.2 74.5 75" stroke="#A66A5A" stroke-width="1.4" fill="none" stroke-linecap="round"/>
+              <!-- Warm rim highlight -->
+              <path d="M89 56 C91 64, 88 73, 83 79" stroke="#F5D7A1" stroke-width="1.2" fill="none" opacity="0.45"/>
+            </svg>
+          `;
+        }
+
+        // Tailored editorial monogram crest for any custom JSON character
+        const initial = (name || "角").charAt(0);
+        return `
+          <svg viewBox="0 0 140 140" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${esc(name)}印记">
+            <rect width="140" height="140" fill="#22312A"/>
+            <rect x="9" y="9" width="122" height="122" fill="none" stroke="#D2AA69" stroke-width="0.9" opacity="0.45"/>
+            <circle cx="70" cy="70" r="44" fill="none" stroke="#D2AA69" stroke-width="0.8" stroke-dasharray="2 4" opacity="0.45"/>
+            <text x="70" y="84" text-anchor="middle" fill="#F5EFE4" font-family="serif" font-size="44" font-weight="600">${esc(initial)}</text>
+          </svg>
+        `;
+      }
+
+      /* ==============================================================
+         5. Setting Normalization & Stage Generation (JSON-driven)
+         ============================================================== */
+      function normalizeSetting(raw) {
+        if (!raw || typeof raw !== "object" || Array.isArray(raw)) {
+          throw new Error("顶层结构必须是 JSON 对象");
+        }
+        const meta = raw.meta || {};
+        const world = raw.world || {};
+        const character = raw.character || {};
+        const rules = Array.isArray(raw.rules) ? raw.rules.map(String) : [];
+        const rawVars = Array.isArray(raw.statusVariables) ? raw.statusVariables : [];
+
+        if (!character.name || !String(character.name).trim()) {
+          throw new Error("缺少 character.name（角色名称）");
+        }
+        if (rawVars.length === 0) {
+          throw new Error("statusVariables 至少需要 1 项状态字段");
+        }
+
+        const statusVariables = rawVars.map((item, idx) => {
+          const isNumericBar = item.display === "bar" || (item.display !== "badge" && item.max !== null && item.max !== undefined);
+          return {
+            id: String(item.id || `stat_${idx}`),
+            label: String(item.label || `状态 ${idx + 1}`),
+            value: isNumericBar
+              ? (Number.isFinite(Number(item.value)) ? Number(item.value) : 50)
+              : (item.value ?? "—"),
+            max: isNumericBar ? (Number.isFinite(Number(item.max)) ? Number(item.max) : 100) : null,
+            unit: String(item.unit || ""),
+            display: isNumericBar ? "bar" : "badge",
+            color: String(item.color || "#C89B54"),
+            desc: String(item.desc || "")
+          };
+        });
+
+        const opening = raw.openingScene || {
+          time: "21:15",
+          narration: world.summary || "",
+          greeting: `「你好，我是${character.name}。」`,
+          quickActions: []
+        };
+
+        return {
+          meta: {
+            title: String(meta.title || "未命名作品"),
+            subtitle: String(meta.subtitle || ""),
+            genre: String(meta.genre || "互动陪伴"),
+            version: String(meta.version || "1.0"),
+            author: String(meta.author || "")
+          },
+          world: {
+            location: String(world.location || "未知场所"),
+            timeOfDay: String(world.timeOfDay || ""),
+            weather: String(world.weather || ""),
+            summary: String(world.summary || ""),
+            atmosphere: String(world.atmosphere || "")
+          },
+          character: {
+            name: String(character.name),
+            title: String(character.title || ""),
+            age: character.age ?? "",
+            identity: String(character.identity || ""),
+            personality: String(character.personality || ""),
+            appearance: String(character.appearance || ""),
+            speechStyle: String(character.speechStyle || "")
+          },
+          rules,
+          statusVariables,
+          openingScene: {
+            time: String(opening.time || "21:15"),
+            narration: String(opening.narration || ""),
+            greeting: String(opening.greeting || ""),
+            quickActions: Array.isArray(opening.quickActions) ? opening.quickActions : []
+          }
+        };
+      }
+
+      function renderJsonOverview(setting) {
+        el.headerWorkTitle.textContent = setting.meta.title;
+        el.headerWorkGenre.textContent = setting.meta.genre;
+        el.ovChar.textContent = setting.character.title
+          ? `${setting.character.name} · ${setting.character.title}`
+          : setting.character.name;
+        el.ovPlace.textContent = setting.world.location;
+        el.ovStats.textContent = setting.statusVariables.map((v) => v.label).join(" / ");
+        el.ovRules.textContent = `${setting.rules.length} 条注记 · ${setting.openingScene.quickActions.length} 个开场回应`;
+      }
+
+      function buildStageFromSetting(rawSetting) {
+        const setting = normalizeSetting(rawSetting);
+        state.setting = setting;
+        state.stats = {};
+        setting.statusVariables.forEach((v) => {
+          state.stats[v.id] = v.value;
+        });
+        state.clockMinutes = parseClockMinutes(setting.openingScene.time || setting.world.timeOfDay);
+        state.stageBuildCount += 1;
+
+        renderJsonOverview(setting);
+
+        // 1. Render Top Bench Dossier
+        const bars = setting.statusVariables.filter((v) => v.display === "bar");
+        const slips = setting.statusVariables.filter((v) => v.display === "badge");
+
+        const barsHtml = bars.map((v) => {
+          const pct = v.max ? clamp((Number(v.value) / v.max) * 100, 0, 100) : 100;
+          const color = state.style.statColors[v.id] || v.color;
+          return `
+            <div class="vernier-item" data-stat-id="${esc(v.id)}" title="${esc(v.desc)}">
+              <div class="vernier-head">
+                <span class="vernier-label">${esc(v.label)}</span>
+                <span class="vernier-val" data-stat-val="${esc(v.id)}">${esc(v.value)} / ${esc(v.max)}${esc(v.unit)}</span>
+              </div>
+              <div class="vernier-track">
+                <div class="vernier-fill" data-stat-fill="${esc(v.id)}" style="width:${pct}%;--stat-color:${esc(color)};"></div>
+              </div>
+              ${v.desc ? `<div class="vernier-note">${esc(v.desc)}</div>` : ""}
+            </div>
+          `;
+        }).join("");
+
+        const slipsHtml = slips.map((v) => {
+          const color = state.style.statColors[v.id] || v.color;
+          return `
+            <span class="bench-slip" data-stat-id="${esc(v.id)}" title="${esc(v.desc)}" style="--stat-color:${esc(color)};">
+              <span class="bench-slip-dot"></span>
+              <span>${esc(v.label)}</span>
+              <strong data-stat-val="${esc(v.id)}">${esc(v.value)}${esc(v.unit)}</strong>
+            </span>
+          `;
+        }).join("");
+
+        el.statusCard.innerHTML = `
+          <div class="dossier-head">
+            <div id="char-avatar">${buildPortraitSvg(setting.character)}</div>
+            <div class="dossier-identity">
+              <div class="dossier-name-line">
+                <div class="dossier-name-group">
+                  <span class="char-name">${esc(setting.character.name)}</span>
+                  ${setting.character.title ? `<span class="char-role">${esc(setting.character.title)}</span>` : ""}
+                </div>
+                ${setting.world.timeOfDay ? `<span class="scene-clock" id="dossier-clock">${esc(setting.world.timeOfDay)}</span>` : ""}
+              </div>
+              <div class="scene-place">
+                <span class="scene-place-item">
+                  <svg width="12" height="12" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                    <path d="M8 14s4.5-4.1 4.5-7.6A4.5 4.5 0 1 0 3.5 6.4C3.5 9.9 8 14 8 14Z" stroke="currentColor" stroke-width="1.25"/>
+                    <circle cx="8" cy="6.4" r="1.4" fill="currentColor"/>
+                  </svg>
+                  ${esc(setting.world.location)}
+                </span>
+                ${setting.world.weather ? `<span class="scene-place-item">${esc(setting.world.weather)}</span>` : ""}
+              </div>
+            </div>
+          </div>
+          ${(bars.length || slips.length) ? `<div class="dossier-rule"></div>` : ""}
+          ${bars.length ? `<div class="vernier-grid">${barsHtml}</div>` : ""}
+          ${slips.length ? `<div class="bench-slips">${slipsHtml}</div>` : ""}
+        `;
+
+        // 2. Rules Strip
+        el.rulesStrip.classList.remove("is-expanded");
+        el.rulesStrip.setAttribute("aria-expanded", "false");
+        el.rulesCaret.textContent = "展开";
+        el.rulesSummary.textContent = setting.rules.length
+          ? setting.rules.join(" · ")
+          : "暂无额外台面注记";
+
+        // 3. Opening Scene
+        el.chatMessages.innerHTML = "";
+        if (setting.openingScene.narration) {
+          appendNarration(setting.openingScene.narration);
+        }
+        if (setting.openingScene.greeting) {
+          appendDialogue("npc", setting.character.name, setting.openingScene.greeting, formatClock(state.clockMinutes));
+        }
+
+        // 4. Quick Reply Slips
+        el.quickSlips.innerHTML = "";
+        setting.openingScene.quickActions.forEach((act) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "quick-slip";
+          btn.textContent = act.label;
+          btn.addEventListener("click", () => {
+            playInteraction(act.playerText, act.reply, act.deltas || {});
+          });
+          el.quickSlips.appendChild(btn);
+        });
+
+        // Re-sync current style tokens onto the rebuilt stage
+        applyStyleTokens(state.style, []);
+      }
+
+      /* ==============================================================
+         6. Companion Dialogue & Live State Updates
+         ============================================================== */
+      function appendNarration(text) {
+        const div = document.createElement("div");
+        div.className = "msg-narration";
+        div.textContent = text;
+        el.chatMessages.appendChild(div);
+        el.chatMessages.scrollTop = el.chatMessages.scrollHeight;
+      }
+
+      function appendDialogue(role, speaker, text, timeStr, deltas) {
+        const wrap = document.createElement("div");
+        wrap.className = `msg-entry ${role}`;
+
+        const card = document.createElement("div");
+        card.className = "msg-card";
+
+        const meta = document.createElement("div");
+        meta.className = "msg-meta";
+
+        const sp = document.createElement("span");
+        sp.className = "msg-speaker";
+        sp.textContent = speaker;
+        meta.appendChild(sp);
+
+        const tm = document.createElement("span");
+        tm.className = "msg-time";
+        tm.textContent = timeStr;
+        meta.appendChild(tm);
+
+        const body = document.createElement("div");
+        body.className = "msg-text";
+        body.textContent = text;
+
+        card.appendChild(meta);
+        card.appendChild(body);
+
+        if (deltas && Object.keys(deltas).length > 0) {
+          const dRow = document.createElement("div");
+          dRow.className = "msg-deltas";
+          Object.entries(deltas).forEach(([statId, delta]) => {
+            const def = state.setting?.statusVariables.find((v) => v.id === statId);
+            if (!def || !delta) return;
+            const span = document.createElement("span");
+            span.className = delta > 0 ? "delta-pos" : "delta-neg";
+            span.textContent = `${def.label} ${delta > 0 ? "+" : ""}${delta}${def.unit}`;
+            dRow.appendChild(span);
+          });
+          if (dRow.childElementCount > 0) {
+            card.appendChild(dRow);
+          }
+        }
+
+        wrap.appendChild(card);
+        el.chatMessages.appendChild(wrap);
+        el.chatMessages.scrollTop = el.chatMessages.scrollHeight;
+      }
+
+      function updateRuntimeStats(deltas) {
+        if (!state.setting || !deltas) return;
+        Object.entries(deltas).forEach(([statId, delta]) => {
+          const def = state.setting.statusVariables.find((v) => v.id === statId);
+          if (!def || def.display !== "bar") return;
+          const cur = Number(state.stats[statId] ?? def.value);
+          const next = clamp(cur + delta, 0, def.max ?? 100);
+          state.stats[statId] = next;
+
+          const valEl = el.statusCard.querySelector(`[data-stat-val="${CSS.escape(statId)}"]`);
+          if (valEl) valEl.textContent = `${next} / ${def.max}${def.unit}`;
+          const fillEl = el.statusCard.querySelector(`[data-stat-fill="${CSS.escape(statId)}"]`);
+          if (fillEl && def.max) {
+            fillEl.style.width = `${clamp((next / def.max) * 100, 0, 100)}%`;
+          }
+        });
+      }
+
+      function generateContextualReply(userText) {
+        const charName = state.setting?.character.name || "她";
+        const isDefaultChar = charName === "程嘉禾";
+        if (!isDefaultChar) {
+          return {
+            reply: `${charName}听完静静点了点头，把视线从手头物件上挪向你：「慢点说，今晚时间还宽裕。」`,
+            deltas: { [state.setting.statusVariables[0]?.id]: 3 }
+          };
+        }
+        if (/(茶|喝|倒|单丛|烫|热)/.test(userText)) {
+          return {
+            reply: "她没抬头，只伸手把壶嘴往你那边轻转了半寸：「第二泡最顺口。茶杯底下垫着软木片，别放进绿垫子里就行。」",
+            deltas: { trust: 4, ease: 6 }
+          };
+        }
+        if (/(表|机芯|游丝|齿轮|发条|时间|几点)/.test(userText)) {
+          return {
+            reply: "程嘉禾把镊子搁在铜架上，语气难得松下来些：「老机芯跟人一样，停久了不是坏，是油干了。把旧油洗干净，慢慢上弦，走时比新表还稳。」",
+            deltas: { trust: 6, focus: 3, ease: 4 }
+          };
+        }
+        if (/(累|加班|烦|雨|晚|回|难|压力)/.test(userText)) {
+          return {
+            reply: "她停下手里的活，摘下目镜放在绒布上，认真看了你一眼：「外头雨一时半会儿停不了。既然上来了，就先别想明早的事，坐够半小时再走。」",
+            deltas: { trust: 8, focus: -2, ease: 9 }
+          };
+        }
+        return {
+          reply: "窗外雨点轻敲着老木窗，她把一枚极小的螺钉收进玻璃瓶，嗯了一声：「你继续说，我听着呢——手头这段刚过最费神的关口。」",
+          deltas: { trust: 4, ease: 5 }
+        };
+      }
+
+      function playInteraction(playerText, replyText, deltas) {
+        state.clockMinutes += 1;
+        const userTime = formatClock(state.clockMinutes);
+        appendDialogue("user", "你", playerText, userTime);
+
+        updateRuntimeStats(deltas);
+        const npcTime = formatClock(state.clockMinutes);
+        appendDialogue("npc", state.setting.character.name, replyText, npcTime, deltas);
+      }
+
+      /* ==============================================================
+         7. Scoped Local Refinement Engine (Zero Stage Rebuild)
+         ============================================================== */
+      function applyStyleTokens(style, affectedRegions) {
+        // Mutate ONLY scoped CSS custom properties and data-* attributes
+        el.stage.setAttribute("data-header-tone", style.headerTone);
+        el.stage.setAttribute("data-dialogue-style", style.dialogueStyle);
+        el.stage.setAttribute("data-density", style.density);
+        el.stage.setAttribute("data-lamp", style.lamp);
+        el.stage.setAttribute("data-timestamps", style.showTimestamps ? "show" : "hide");
+
+        el.stage.style.setProperty("--avatar-size", `${style.avatarSize}px`);
+        el.stage.style.setProperty("--avatar-radius", style.avatarShape === "circle" ? "50%" : "5px");
+        el.stage.style.setProperty("--chat-font-size", `${style.chatFontSize}px`);
+
+        el.rulesStrip.classList.toggle("is-hidden", !style.showRules);
+
+        if (state.setting) {
+          state.setting.statusVariables.forEach((v) => {
+            const color = style.statColors[v.id] || v.color;
+            const fill = el.statusCard.querySelector(`[data-stat-fill="${CSS.escape(v.id)}"]`);
+            if (fill) fill.style.setProperty("--stat-color", color);
+            const slip = el.statusCard.querySelector(`.bench-slip[data-stat-id="${CSS.escape(v.id)}"]`);
+            if (slip) slip.style.setProperty("--stat-color", color);
+          });
+        }
+
+        // Sync direct precision controls in right inspector
+        syncInspectorControls(style);
+
+        // Gentle visual acknowledgment on the affected local region only
+        affectedRegions.forEach((region) => {
+          if (region === "status-card") subtlePulse(el.statusCard);
+          else if (region === "char-avatar") subtlePulse(document.getElementById("char-avatar"));
+          else if (region === "chat-area") subtlePulse(el.chatArea);
+          else if (region === "rules-strip") subtlePulse(el.rulesStrip);
+          else if (region === "stage") subtlePulse(el.stage);
+        });
+      }
+
+      function syncInspectorControls(style) {
+        el.readoutAvatar.textContent = `${style.avatarSize}px`;
+        el.readoutFont.textContent = `${style.chatFontSize}px`;
+        el.btnUndo.disabled = state.undoStack.length === 0;
+
+        document.querySelectorAll(".seg-group[data-ctrl]").forEach((group) => {
+          const key = group.getAttribute("data-ctrl");
+          const current = style[key];
+          group.querySelectorAll(".seg-btn").forEach((btn) => {
+            btn.classList.toggle("is-active", btn.getAttribute("data-val") === current);
+          });
+        });
+      }
+
+      function commitStyleMutation(changes, regions, summaryText, tokenNotes) {
+        state.undoStack.push(cloneStyle(state.style));
+        const next = cloneStyle(state.style);
+        Object.entries(changes).forEach(([k, v]) => {
+          if (k === "statColors") {
+            next.statColors = { ...next.statColors, ...v };
+          } else {
+            next[k] = v;
+          }
+        });
+        state.style = next;
+        state.refineCount += 1;
+        applyStyleTokens(state.style, regions);
+        if (summaryText) {
+          appendRefineMessage("assistant", summaryText, tokenNotes);
+        }
+      }
+
+      function parseRefinementText(input, current) {
+        const text = input.trim();
+        const changes = {};
+        const regions = [];
+        const notes = [];
+        const tokens = [];
+
+        // 1. Header tone (within same horological paper craft theme)
+        if (/(浅色|素纸|米白|纸面|淡色).*(顶部|状态栏|工单|卡片|台垫)|(顶部|状态栏|台垫).*(浅色|素纸|米白|纸面|淡色)/.test(text) || /素纸工单/.test(text)) {
+          changes.headerTone = "cotton-card";
+          regions.push("status-card");
+          notes.push("顶部状态区切换为浅色素纸工单");
+          tokens.push('data-header-tone="cotton-card"');
+        } else if (/(暗绿|深绿|深色|台垫|恢复顶部|默认顶部)/.test(text) && /(顶部|状态栏|台垫|暗绿|深绿)/.test(text)) {
+          changes.headerTone = "bench-green";
+          regions.push("status-card");
+          notes.push("顶部状态区恢复为暗绿工作台垫");
+          tokens.push('data-header-tone="bench-green"');
+        }
+
+        // 2. Dialogue layout (card vs editorial letterpress)
+        if (/(书信|无框|去框|去掉气泡|去气泡|书页|文学排印|纯排印)/.test(text)) {
+          changes.dialogueStyle = "editorial";
+          regions.push("chat-area");
+          notes.push("对话切换为无框书信排印");
+          tokens.push('data-dialogue-style="editorial"');
+        } else if (/(卡片|气泡|加回边框|恢复对话|有框)/.test(text)) {
+          changes.dialogueStyle = "card";
+          regions.push("chat-area");
+          notes.push("对话恢复为棉纸卡片排印");
+          tokens.push('data-dialogue-style="card"');
+        }
+
+        // 3. Avatar size & shape
+        if (/头像/.test(text) || /(圆框|圆形|方框|方形)/.test(text)) {
+          const pxMatch = text.match(/头像[^\d]{0,8}(\d{2,3})\s*(?:px|像素)?/i) || text.match(/(\d{2,3})\s*px/i);
+          if (/头像/.test(text)) {
+            let nextSize = current.avatarSize;
+            if (pxMatch && !/(字号|字体|文字)\s*[^\d]{0,4}\d{2}/.test(text.slice(Math.max(0, pxMatch.index - 8), pxMatch.index + 4))) {
+              nextSize = clamp(parseInt(pxMatch[1], 10), 48, 104);
+            } else if (/(大|放大|显眼|加宽)/.test(text)) {
+              nextSize = clamp(current.avatarSize + 14, 48, 104);
+            } else if (/(小|缩小|精致|紧凑)/.test(text)) {
+              nextSize = clamp(current.avatarSize - 12, 48, 104);
+            } else if (/(默认|还原)/.test(text)) {
+              nextSize = 68;
+            }
+            if (nextSize !== current.avatarSize) {
+              changes.avatarSize = nextSize;
+              regions.push("char-avatar");
+              notes.push(`头像尺寸调至 ${nextSize}px`);
+              tokens.push(`--avatar-size: ${nextSize}px`);
+            }
+          }
+          if (/(圆框|圆形|改成圆|换圆)/.test(text)) {
+            changes.avatarShape = "circle";
+            regions.push("char-avatar");
+            notes.push("头像裁切为圆形");
+            tokens.push("--avatar-radius: 50%");
+          } else if (/(方框|方形|矩形|切角)/.test(text)) {
+            changes.avatarShape = "square";
+            regions.push("char-avatar");
+            notes.push("头像恢复为微切角方形");
+            tokens.push("--avatar-radius: 5px");
+          }
+        }
+
+        // 4. Font size
+        if (/(字号|字体|文字|正文)/.test(text)) {
+          const fMatch = text.match(/(?:字号|字体|文字|正文)[^\d]{0,8}(\d{2})\s*(?:px|号)?/i);
+          let nextFont = current.chatFontSize;
+          if (fMatch) {
+            nextFont = clamp(parseInt(fMatch[1], 10), 13, 19);
+          } else if (/(大|放大|调大|舒展)/.test(text)) {
+            nextFont = clamp(current.chatFontSize + 1, 13, 19);
+          } else if (/(小|缩小|调小)/.test(text)) {
+            nextFont = clamp(current.chatFontSize - 1, 13, 19);
+          } else if (/(默认|还原)/.test(text)) {
+            nextFont = 15;
+          }
+          if (nextFont !== current.chatFontSize) {
+            changes.chatFontSize = nextFont;
+            regions.push("chat-area");
+            notes.push(`正文字号调至 ${nextFont}px`);
+            tokens.push(`--chat-font-size: ${nextFont}px`);
+          }
+        }
+
+        // 5. Whitespace / Density
+        if (/(留白|间距|松弛|舒展|宽松|呼吸感|紧凑)/.test(text)) {
+          if (/(紧凑|密一点|收紧)/.test(text)) {
+            changes.density = "compact";
+            regions.push("stage");
+            notes.push("版面留白收紧为紧凑节奏");
+            tokens.push('data-density="compact"');
+          } else if (/(宽松|舒展|松弛|大一点|强一点|呼吸感)/.test(text)) {
+            changes.density = "airy";
+            regions.push("stage");
+            notes.push("版面留白放宽至舒展节奏");
+            tokens.push('data-density="airy"');
+          } else if (/(适中|默认|还原)/.test(text)) {
+            changes.density = "balanced";
+            regions.push("stage");
+            notes.push("版面留白恢复适中节奏");
+            tokens.push('data-density="balanced"');
+          }
+        }
+
+        // 6. Desk lamp warmth
+        if (/(台灯|暖光|灯光|暖晕|光晕)/.test(text)) {
+          if (/(关|去掉|不要|取消|素净)/.test(text)) {
+            changes.lamp = "off";
+            regions.push("stage");
+            notes.push("关闭右上角台灯暖晕");
+            tokens.push('data-lamp="off"');
+          } else if (/(浓|亮|暖一点|强|明显)/.test(text)) {
+            changes.lamp = "warm";
+            regions.push("stage");
+            notes.push("增强右上角钨丝台灯暖晕");
+            tokens.push('data-lamp="warm"');
+          } else {
+            changes.lamp = "soft";
+            regions.push("stage");
+            notes.push("台灯暖晕调回微暖");
+            tokens.push('data-lamp="soft"');
+          }
+        }
+
+        // 7. Rules strip & timestamps visibility
+        if (/(注记|规则)/.test(text)) {
+          if (/(隐藏|收起|关掉|去掉)/.test(text)) {
+            changes.showRules = false;
+            regions.push("stage");
+            notes.push("隐藏台面注记栏");
+            tokens.push("rulesStrip: hidden");
+          } else if (/(显示|打开|恢复|展开)/.test(text)) {
+            changes.showRules = true;
+            regions.push("rules-strip");
+            notes.push("恢复显示台面注记栏");
+            tokens.push("rulesStrip: visible");
+          }
+        }
+
+        if (/时间/.test(text)) {
+          if (/(隐藏|去掉|不显示)/.test(text)) {
+            changes.showTimestamps = false;
+            regions.push("chat-area");
+            notes.push("隐藏对话时间戳");
+            tokens.push('data-timestamps="hide"');
+          } else if (/(显示|恢复|加上)/.test(text)) {
+            changes.showTimestamps = true;
+            regions.push("chat-area");
+            notes.push("恢复显示对话时间戳");
+            tokens.push('data-timestamps="show"');
+          }
+        }
+
+        // 8. Individual stat gauge pigment
+        const matchedPigment = PIGMENTS.find((p) => p.keys.some((k) => text.includes(k)));
+        if (matchedPigment && state.setting) {
+          const targetVar = state.setting.statusVariables.find(
+            (v) => text.includes(v.label) || text.includes(v.label.slice(0, 2)) || text.toLowerCase().includes(v.id.toLowerCase())
+          );
+          if (targetVar) {
+            changes.statColors = { ...(changes.statColors || {}), [targetVar.id]: matchedPigment.hex };
+            regions.push("status-card");
+            notes.push(`「${targetVar.label}」刻度改为${matchedPigment.name}`);
+            tokens.push(`${targetVar.id}.color: ${matchedPigment.hex}`);
+          }
+        }
+
+        return {
+          changes,
+          regions: [...new Set(regions)],
+          notes,
+          tokens
+        };
+      }
+
+      function appendRefineMessage(role, text, tokenLine) {
+        const div = document.createElement("div");
+        div.className = `refine-msg ${role}`;
+        div.textContent = text;
+        if (tokenLine) {
+          const meta = document.createElement("div");
+          meta.className = "refine-tokens";
+          meta.textContent = tokenLine;
+          div.appendChild(meta);
+        }
+        el.refineLog.appendChild(div);
+        el.refineLog.scrollTop = el.refineLog.scrollHeight;
+      }
+
+      function handleNaturalRefine(rawCmd) {
+        const cmd = rawCmd.trim();
+        if (!cmd) return;
+        appendRefineMessage("user", cmd);
+
+        const parsed = parseRefinementText(cmd, state.style);
+        if (Object.keys(parsed.changes).length === 0) {
+          appendRefineMessage(
+            "assistant",
+            "暂未匹配到具体的版面参数。你可以尝试描述顶部台垫（暗绿/素纸）、对话排印（卡片/书信无框）、头像大小与框形、正文字号、留白节奏、台灯暖晕，或某一项刻度颜色。"
+          );
+          return;
+        }
+
+        commitStyleMutation(
+          parsed.changes,
+          parsed.regions,
+          `已调整：${parsed.notes.join("，")}。当前对话与状态保持不变。`,
+          parsed.tokens.join(" · ")
+        );
+      }
+
+      /* ==============================================================
+         8. Event Bindings
+         ============================================================== */
+      // Tab switching
+      function activateTab(tab) {
+        const isRefine = tab === "refine";
+        el.tabBtnRefine.classList.toggle("is-active", isRefine);
+        el.tabBtnRefine.setAttribute("aria-selected", String(isRefine));
+        el.panelRefine.hidden = !isRefine;
+
+        el.tabBtnJson.classList.toggle("is-active", !isRefine);
+        el.tabBtnJson.setAttribute("aria-selected", String(!isRefine));
+        el.panelJson.hidden = isRefine;
+      }
+
+      el.tabBtnRefine.addEventListener("click", () => activateTab("refine"));
+      el.tabBtnJson.addEventListener("click", () => activateTab("json"));
+
+      // Rules marginalia expand/collapse
+      function toggleRulesExpand() {
+        const expanded = el.rulesStrip.classList.toggle("is-expanded");
+        el.rulesStrip.setAttribute("aria-expanded", String(expanded));
+        el.rulesCaret.textContent = expanded ? "收起" : "展开";
+      }
+
+      el.rulesStrip.addEventListener("click", toggleRulesExpand);
+      el.rulesStrip.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          toggleRulesExpand();
+        }
+      });
+
+      // Companion dialogue form
+      el.rpForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const text = el.rpInput.value.trim();
+        if (!text) return;
+        el.rpInput.value = "";
+        const { reply, deltas } = generateContextualReply(text);
+        playInteraction(text, reply, deltas);
+      });
+
+      // Precision segmented controls
+      document.querySelectorAll(".seg-group[data-ctrl]").forEach((group) => {
+        const key = group.getAttribute("data-ctrl");
+        group.addEventListener("click", (e) => {
+          const btn = e.target.closest(".seg-btn");
+          if (!btn) return;
+          const val = btn.getAttribute("data-val");
+          if (state.style[key] === val) return;
+
+          const regionMap = {
+            headerTone: ["status-card"],
+            dialogueStyle: ["chat-area"],
+            avatarShape: ["char-avatar"],
+            density: ["stage"],
+            lamp: ["stage"]
+          };
+          const labelMap = {
+            headerTone: val === "cotton-card" ? "顶部切为素纸工单" : "顶部切回暗绿台垫",
+            dialogueStyle: val === "editorial" ? "对话切为无框书信排印" : "对话切回卡片排印",
+            avatarShape: val === "circle" ? "头像切为圆形" : "头像切为微切角方形",
+            density: val === "compact" ? "留白调为紧凑" : val === "airy" ? "留白调为舒展" : "留白调为适中",
+            lamp: val === "off" ? "关闭台灯暖晕" : val === "warm" ? "增强台灯暖晕" : "台灯暖晕调为微暖"
+          };
+
+          commitStyleMutation(
+            { [key]: val },
+            regionMap[key] || ["stage"],
+            `${labelMap[key]}。`,
+            `${key}: ${val}`
+          );
+        });
+      });
+
+      // Avatar & font size steppers
+      el.ctrlAvatarDec.addEventListener("click", () => {
+        const next = clamp(state.style.avatarSize - 8, 48, 104);
+        if (next === state.style.avatarSize) return;
+        commitStyleMutation({ avatarSize: next }, ["char-avatar"], `头像调至 ${next}px。`, `--avatar-size: ${next}px`);
+      });
+
+      el.ctrlAvatarInc.addEventListener("click", () => {
+        const next = clamp(state.style.avatarSize + 8, 48, 104);
+        if (next === state.style.avatarSize) return;
+        commitStyleMutation({ avatarSize: next }, ["char-avatar"], `头像调至 ${next}px。`, `--avatar-size: ${next}px`);
+      });
+
+      el.ctrlFontDec.addEventListener("click", () => {
+        const next = clamp(state.style.chatFontSize - 1, 13, 19);
+        if (next === state.style.chatFontSize) return;
+        commitStyleMutation({ chatFontSize: next }, ["chat-area"], `正文字号调至 ${next}px。`, `--chat-font-size: ${next}px`);
+      });
+
+      el.ctrlFontInc.addEventListener("click", () => {
+        const next = clamp(state.style.chatFontSize + 1, 13, 19);
+        if (next === state.style.chatFontSize) return;
+        commitStyleMutation({ chatFontSize: next }, ["chat-area"], `正文字号调至 ${next}px。`, `--chat-font-size: ${next}px`);
+      });
+
+      // Natural language refinement form & subtle hints
+      el.refineForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const cmd = el.refineInput.value;
+        if (!cmd.trim()) return;
+        el.refineInput.value = "";
+        handleNaturalRefine(cmd);
+      });
+
+      el.hintChips.addEventListener("click", (e) => {
+        const btn = e.target.closest(".hint-chip");
+        if (!btn) return;
+        const cmd = btn.getAttribute("data-cmd");
+        if (cmd) handleNaturalRefine(cmd);
+      });
+
+      // Undo & Reset
+      el.btnUndo.addEventListener("click", () => {
+        if (state.undoStack.length === 0) return;
+        state.style = state.undoStack.pop();
+        state.refineCount += 1;
+        applyStyleTokens(state.style, ["stage"]);
+        appendRefineMessage("assistant", "已回退上一次局部样式调整。");
+      });
+
+      el.btnResetStyle.addEventListener("click", () => {
+        state.undoStack.push(cloneStyle(state.style));
+        state.style = DEFAULT_STYLE();
+        state.refineCount += 1;
+        applyStyleTokens(state.style, ["stage"]);
+        appendRefineMessage("assistant", "已恢复默认版面参数，对话与状态未重置。");
+      });
+
+      // JSON Source Controls
+      el.btnApplyJson.addEventListener("click", () => {
+        try {
+          const parsed = JSON.parse(el.jsonEditor.value);
+          buildStageFromSetting(parsed);
+          el.jsonFeedback.className = "json-feedback ok";
+          el.jsonFeedback.textContent = `已按「${state.setting.meta.title}」更新界面。`;
+        } catch (err) {
+          el.jsonFeedback.className = "json-feedback err";
+          el.jsonFeedback.textContent = `JSON 校验未通过：${err.message}`;
+        }
+      });
+
+      el.btnFormatJson.addEventListener("click", () => {
+        try {
+          const parsed = JSON.parse(el.jsonEditor.value);
+          el.jsonEditor.value = JSON.stringify(parsed, null, 2);
+          el.jsonFeedback.className = "json-feedback ok";
+          el.jsonFeedback.textContent = "已格式化。";
+        } catch (err) {
+          el.jsonFeedback.className = "json-feedback err";
+          el.jsonFeedback.textContent = `格式化失败：${err.message}`;
+        }
+      });
+
+      el.btnResetJson.addEventListener("click", () => {
+        el.jsonEditor.value = JSON.stringify(DEFAULT_SETTING, null, 2);
+        el.jsonFeedback.className = "json-feedback";
+        el.jsonFeedback.textContent = "已还原为《长乐路 118 号 · 旧表修复室》示例设定。";
+      });
+
+      el.btnImportJson.addEventListener("click", () => el.fileJsonInput.click());
+
+      el.fileJsonInput.addEventListener("change", (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          el.jsonEditor.value = String(reader.result || "");
+          el.btnApplyJson.click();
+        };
+        reader.readAsText(file, "utf-8");
+        e.target.value = "";
+      });
+
+      /* ==============================================================
+         9. Inspection Hook (for local verification only)
+         ============================================================== */
+      window.__STUDIO_V2__ = {
+        getState: () => ({
+          stageBuildCount: state.stageBuildCount,
+          refineCount: state.refineCount,
+          style: cloneStyle(state.style),
+          stats: { ...state.stats }
+        }),
+        refine: handleNaturalRefine
+      };
+
+      /* ==============================================================
+         10. Boot
+         ============================================================== */
+      el.jsonEditor.value = JSON.stringify(DEFAULT_SETTING, null, 2);
+      buildStageFromSetting(DEFAULT_SETTING);
+      appendRefineMessage(
+        "assistant",
+        "已按「长乐路 118 号 · 旧表修复室」设定生成当前界面。可以在上方直接调版面参数，或在下方用自然语言做局部微调。"
+      );
+    })();
+  </script>
+</body>
+</html>
